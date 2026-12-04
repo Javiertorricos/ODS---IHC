@@ -15,6 +15,22 @@ interface Props {
   onEliminar?: (material: Material) => Promise<void>
 }
 
+// Icono + texto: en computadora se ve el texto; en el teléfono solo el icono (el texto queda para lectores de pantalla)
+function Etiqueta({ icono, texto }: { icono: string; texto: string }) {
+  return (
+    <>
+      <svg viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={icono} />
+      </svg>
+      <span className="sr-only sm:not-sr-only">{texto}</span>
+    </>
+  )
+}
+const ICONO_DESCARGAR = 'M12 4v11M7 10l5 5 5-5M5 20h14'
+const ICONO_EDITAR = 'M4 20h4L19 9l-4-4L4 16z'
+const ICONO_BORRAR = 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'
+const BOTON = 'inline-flex size-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition disabled:opacity-60 sm:size-auto sm:px-4 sm:py-2'
+
 function MaterialCard({ material, esAutor = false, ocupado = false, mostrarUbicacion = false, onEditar, onEliminar }: Props) {
   const [error, setError] = useState('')
   const [confirmando, setConfirmando] = useState(false) // pide confirmacion antes de eliminar
@@ -59,20 +75,16 @@ function MaterialCard({ material, esAutor = false, ocupado = false, mostrarUbica
 
       {!confirmando && (
         <div className="mt-4 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={descargar}
-            className="rounded-xl border border-brand px-4 py-2 text-sm font-semibold text-brand transition hover:bg-brand hover:text-white"
-          >
-            Descargar
+          <button type="button" onClick={descargar} title="Descargar" className={`${BOTON} border border-brand text-brand hover:bg-brand hover:text-white`}>
+            <Etiqueta icono={ICONO_DESCARGAR} texto="Descargar" />
           </button>
           {esAutor && (
             <>
-              <button type="button" onClick={() => onEditar?.(material)} disabled={ocupado} className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-60">
-                Editar
+              <button type="button" onClick={() => onEditar?.(material)} disabled={ocupado} title="Editar" className={`${BOTON} border border-slate-300 text-slate-700 hover:bg-slate-100 sm:border-transparent`}>
+                <Etiqueta icono={ICONO_EDITAR} texto="Editar" />
               </button>
-              <button type="button" onClick={() => setConfirmando(true)} disabled={ocupado} className="rounded-xl px-4 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-60">
-                Eliminar
+              <button type="button" onClick={() => setConfirmando(true)} disabled={ocupado} title="Eliminar" className={`${BOTON} border border-rose-200 text-rose-700 hover:bg-rose-50 sm:border-transparent`}>
+                <Etiqueta icono={ICONO_BORRAR} texto="Eliminar" />
               </button>
             </>
           )}
@@ -81,7 +93,7 @@ function MaterialCard({ material, esAutor = false, ocupado = false, mostrarUbica
 
       {confirmando && (
         <div role="alertdialog" aria-label={`Confirmar eliminación de ${material.titulo}`} className="mt-4 rounded-xl border border-rose-300 bg-rose-50 p-3">
-          <p className="text-sm font-semibold text-rose-900">¿Eliminar este material? Esta acción no se puede deshacer.</p>
+          <p className="text-sm font-semibold text-rose-900">¿Eliminar este material? Podrás deshacerlo durante unos segundos.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={eliminar} disabled={ocupado} className="rounded-lg bg-rose-700 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-rose-800 disabled:cursor-wait disabled:opacity-60">
               {ocupado ? 'Eliminando...' : 'Sí, eliminar'}

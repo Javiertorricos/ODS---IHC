@@ -2,7 +2,7 @@ import type { Material } from '../data/tipos'
 import { peticion } from './api'
 
 // Un archivo viaja a la API como texto (data URL en base64) dentro de un JSON.
-type RegistroArchivo = { id: string; nombre: string; datos: string }
+export type RegistroArchivo = { id: string; nombre: string; datos: string }
 
 function leerComoDataUrl(archivo: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -44,8 +44,23 @@ export async function eliminarMaterial(id: string, usuario: string): Promise<voi
   await peticion(`/materiales/${id}`, { metodo: 'DELETE', usuario })
 }
 
+// Copia de seguridad antes de eliminar: GET /archivos/:id (para poder deshacer)
+export function obtenerRegistroArchivo(id: string): Promise<RegistroArchivo> {
+  return peticion<RegistroArchivo>(`/archivos/${id}`)
+}
+
+// Deshacer una eliminación: vuelve a crear el archivo y el material con el MISMO id
+export async function restaurarMaterial(material: Material, archivo: RegistroArchivo): Promise<Material> {
+  await peticion('/archivos', { metodo: 'POST', cuerpo: archivo })
+  return peticion<Material>('/materiales', { metodo: 'POST', cuerpo: material })
+}
+
 // GET /archivos/:id -> Blob para descargar
 export async function obtenerArchivo(id: string): Promise<Blob> {
   const registro = await peticion<RegistroArchivo>(`/archivos/${id}`)
-  return (await fetch(registro.datos)).blob()
+  // El archivo llega como data URL en base64: se convierte en bytes
+  const [cabecera, base64] = registro.datos.split(',')
+  const tipo = /data:([^;]+)/.exec(cabecera)?.[1] ?? 'application/octet-stream'
+  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+  return new Blob([bytes], { type: tipo })
 }

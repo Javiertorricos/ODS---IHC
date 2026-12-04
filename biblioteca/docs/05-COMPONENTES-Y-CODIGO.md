@@ -18,6 +18,9 @@
 | `FiltroTipos` | `conteo`, `valor`, `onCambio` | Botones de filtro por tipo con su cantidad (`aria-pressed`) | `ListaMaterial`, `Buscar` |
 | `ListaResultados` | `materiales`, `correoUsuario`, `ocupado`, `mostrarUbicacion?`, `onEditar`, `onEliminar` | Cuadrícula de `MaterialCard` | `ListaMaterial`, `Buscar`, `MisMateriales` |
 | `Aviso` | `mensaje`, `onCerrar` | Mensaje de éxito temporal (`role="status"`) | `App` |
+| `Paginacion` | `pagina`, `totalPaginas`, `desde`, `hasta`, `total`, `onCambiar` | Navegar entre páginas: números en computadora, "Página X de Y" con flechas en el teléfono | `ListaResultados` |
+| `BotonArriba` | — | Botón flotante "Ir arriba" cuando la página bajó más de 500 px | `App` |
+| `BotonVolver` | `texto`, `onClick` | Botón grande "Volver a…" solo en el teléfono (paso anterior de las migas) | `App` |
 | `campos.ts` | `estiloCampo`, `estiloCampoError` | Clases compartidas de los inputs | todos los formularios |
 
 **Pantallas nuevas:** `Buscar.tsx` (formulario controlado con un objeto `filtros` y `setFiltros({ ...filtros, [campo]: valor })`) y `MisMateriales.tsx` (filtra por `autorCorreo`).
@@ -28,6 +31,8 @@
 
 - `useMateriales()` → `{ materiales, cargando, guardando, error, reintentar, agregar, editar, eliminar }`. Usa `useEffect` para el `GET` inicial; `try/catch/finally` con `finally` para que `cargando` y `guardando` vuelvan a `false` siempre.
 - `useSesion()` → `{ usuario, restaurando, buscar, registrar, ingresar, salir }`.
+
+- `usePaginacion(lista)` → `{ visibles, pagina, totalPaginas, desde, hasta, irA }`: 9 por página en computadora y 5 en el teléfono (`matchMedia`), con `slice`.
 
 ## Servicios (`frontend/src/services`)
 

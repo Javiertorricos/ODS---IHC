@@ -13,11 +13,11 @@ interface Props {
 
 function Lobby({ resumen, onEntrar, onBuscar }: Props) {
   return (
-    <main className="min-h-screen bg-ink text-white">
-      <div className="mx-auto grid min-h-screen w-full max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
+    <main className="min-h-screen overflow-x-clip bg-ink text-white">
+      <div className="mx-auto grid min-h-screen w-full max-w-6xl items-center grid-cols-[minmax(0,1fr)] gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:px-8">
         <div className="min-w-0">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-300">Biblioteca para Estudiantes</p>
-          <h1 className="mt-4 font-display text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-300 sm:text-sm sm:tracking-[0.18em]">Biblioteca para Estudiantes</p>
+          <h1 className="mt-4 font-display text-[clamp(2.25rem,11vw,3rem)] font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
             Bienvenido a la biblioteca
           </h1>
           <p className="mt-6 max-w-xl text-lg text-slate-300">
@@ -48,12 +48,12 @@ function Lobby({ resumen, onEntrar, onBuscar }: Props) {
           <p className="mt-6 text-sm text-slate-400">Ingeniería Mecatrónica · Ingeniería de Software · Ingeniería en Inteligencia Artificial</p>
         </div>
 
-        <div className="flex h-80 items-end justify-center gap-1.5 border-b-8 border-white/20 px-2 sm:gap-2" aria-hidden="true">
+        <div className="flex h-64 min-w-0 items-end justify-center gap-1 border-b-8 border-white/20 px-2 sm:h-80 sm:gap-2" aria-hidden="true">
           {LOMOS.map(([alto, ancho, color], i) => (
             <div
               key={i}
-              className={`${color} flex shrink-0 justify-center rounded-t-md pt-3`}
-              style={{ height: `${Math.min(alto, 20) * 0.9}rem`, width: `${ancho * 0.8}rem`, maxWidth: '9%' }}
+              className={`${color} flex min-w-0 flex-1 justify-center rounded-t-md pt-3`}
+              style={{ height: `${(Math.min(alto, 20) / 20) * 100}%`, maxWidth: `${ancho * 0.8}rem` }}
             >
               <span className="h-10 w-0.5 rounded bg-white/50" />
             </div>

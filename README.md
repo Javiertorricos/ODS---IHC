@@ -17,6 +17,8 @@ Aplicación web donde los estudiantes de la universidad comparten y descargan ma
 | **Editar** y **eliminar** su propio material (eliminar pide confirmación) | El autor |
 | **Mis materiales**: todo lo que subió el usuario en un solo lugar | Usuarios registrados |
 
+Las listas de material tienen **paginación** (9 por página en computadora, 5 en el teléfono). En cada semestre hay un **buscador** propio. En el teléfono el menú es una barra inferior con iconos, los botones de las tarjetas son solo iconos y hay un botón **Volver a…** y otro flotante **Ir arriba**. Al eliminar se puede **Deshacer**.
+
 La interfaz siempre informa lo que pasa: "Cargando biblioteca...", "Guardando cambios...", avisos de éxito ("Material subido", "Cambios guardados", "Material eliminado"), errores con botón **Reintentar**, estados vacíos con la acción siguiente y validación campo por campo.
 
 ## Tecnologías
@@ -105,6 +107,7 @@ En el plan gratuito de Render la API se duerme sin uso (la primera carga tarda) 
 - **Accesibilidad:** etiquetas en todos los campos, foco visible, "Saltar al contenido", errores con texto y `role="alert"`, navegación con teclado. Auditoría: axe-core 0 violaciones, Lighthouse 100 en accesibilidad → `biblioteca/docs/04-ACCESIBILIDAD-Y-NETLIFY.md`
 - **Componentes y código** → `biblioteca/docs/05-COMPONENTES-Y-CODIGO.md`, `biblioteca/docs/SOLID-componentes.md`
 - **Estructura y flujos de datos** → `biblioteca/docs/01-ESTRUCTURA-DEL-PROYECTO.md`
+- **Correcciones de la ingeniera (revisión punto por punto)** → `biblioteca/docs/07-CORRECCIONES-DE-LA-INGENIERA.md`
 
 ## Limitaciones conocidas
 

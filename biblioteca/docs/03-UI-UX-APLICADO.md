@@ -25,6 +25,11 @@
 - **Confirmación en línea:** en vez de un `confirm()` del navegador, la tarjeta cambia a un cuadro "¿Eliminar este material?" con **Sí, eliminar / Cancelar** (`role="alertdialog"`).
 - **Divulgación progresiva:** el asistente de subida hace una pregunta a la vez (`PasoPregunta.tsx`) y solo muestra el formulario cuando ya se sabe dónde guardar.
 - **Migas de pan (breadcrumb):** `Breadcrumb.tsx` muestra dónde está el usuario y permite retroceder.
+- **Paginación:** 9 materiales por página en computadora y 5 en el teléfono, con "Mostrando X–Y de Z" (`Paginacion.tsx`).
+- **Buscador del semestre:** en la pantalla de materias se busca dentro de ese semestre: filtra las materias y muestra el material que coincide (`ListaMaterias.tsx`).
+- **Navegación en el teléfono:** botón "Volver a…" arriba de cada pantalla y botón flotante "Ir arriba" en las listas largas (control y libertad del usuario).
+- **Deshacer al eliminar:** después de confirmar, el aviso ofrece **Deshacer** durante 10 segundos; el material vuelve con su archivo y el mismo id (recuperación de errores).
+- **Buscador de docentes:** en una materia con más de 3 docentes se puede filtrar por nombre.
 - **Diseño responsive:** cuadrícula de 1, 2 o 3 columnas según el ancho (`md:grid-cols-2 xl:grid-cols-3`); el nombre de la app se oculta en pantallas muy pequeñas.
 
 ## Recorrido del usuario

@@ -41,7 +41,7 @@ function ListaMaterial({ docente, materia, material, correoUsuario, ocupado, onS
               accion={{ texto: 'Quitar filtro', onClick: () => setTipo('') }}
             />
           ) : (
-            <ListaResultados materiales={visibles} correoUsuario={correoUsuario} ocupado={ocupado} onEditar={onEditar} onEliminar={onEliminar} />
+            <ListaResultados key={tipo} materiales={visibles} correoUsuario={correoUsuario} ocupado={ocupado} onEditar={onEditar} onEliminar={onEliminar} />
           )}
         </div>
       )}

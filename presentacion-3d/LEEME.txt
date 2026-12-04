@@ -1,5 +1,5 @@
 PRESENTACION 3D - Biblioteca para Estudiantes
-Recorrido en 3D hasta la biblioteca de la universidad; se avanza con el scroll del mouse.
+Recorrido en 3D hasta la biblioteca de la universidad; en la computadora se pasan 9 diapositivas de lo que hicimos en el proyecto. Se avanza con el scroll del mouse.
 
 Windows: doble clic en iniciar.bat
 Linux / macOS: ./iniciar.sh

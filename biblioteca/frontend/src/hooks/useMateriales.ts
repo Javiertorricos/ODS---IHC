@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { DatosMaterial, Material, Usuario } from '../data/tipos'
 import { mensajeDe } from '../services/api'
-import { actualizarMaterial, crearMaterial, eliminarMaterial, obtenerMateriales } from '../services/materialService'
+import { actualizarMaterial, crearMaterial, eliminarMaterial, obtenerMateriales, obtenerRegistroArchivo, restaurarMaterial, type RegistroArchivo } from '../services/materialService'
 import { extension } from '../utils/archivos'
 
 // Estado de la lista de materiales + las operaciones del CRUD.
@@ -77,12 +77,25 @@ export function useMateriales() {
       return guardado
     })
 
+  // DELETE con copia de seguridad: antes de borrar se guarda el archivo en memoria,
+  // así el usuario puede pulsar "Deshacer" y no pierde nada por un error.
   const eliminar = (material: Material, usuario: Usuario) =>
     guardar(async () => {
+      let respaldo: RegistroArchivo | null = null
+      try { respaldo = await obtenerRegistroArchivo(material.id) } catch { /* sin archivo: se podrá restaurar solo el material */ }
       await eliminarMaterial(material.id, usuario.correo)
       // Solo si la API confirmó el DELETE se quita de la lista en pantalla
       setMateriales((previos) => previos.filter((m) => m.id !== material.id))
+      return respaldo
     })
 
-  return { materiales, cargando, guardando, error, reintentar, agregar, editar, eliminar }
+  // Deshacer: vuelve a crear el material borrado con el mismo id y lo devuelve a la lista
+  const restaurar = (material: Material, respaldo: RegistroArchivo) =>
+    guardar(async () => {
+      const devuelto = await restaurarMaterial(material, respaldo)
+      setMateriales((previos) => [devuelto, ...previos.filter((m) => m.id !== devuelto.id)].sort((a, b) => b.fecha.localeCompare(a.fecha)))
+      return devuelto
+    })
+
+  return { materiales, cargando, guardando, error, reintentar, agregar, editar, eliminar, restaurar }
 }

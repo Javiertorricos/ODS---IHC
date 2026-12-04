@@ -91,7 +91,7 @@ function Buscar({ materiales, correoUsuario, ocupado, onSubir, onEditar, onElimi
               </button>
             )}
           </div>
-          <ListaResultados materiales={resultados} correoUsuario={correoUsuario} ocupado={ocupado} mostrarUbicacion onEditar={onEditar} onEliminar={onEliminar} />
+          <ListaResultados key={JSON.stringify(filtros)} materiales={resultados} correoUsuario={correoUsuario} ocupado={ocupado} mostrarUbicacion onEditar={onEditar} onEliminar={onEliminar} />
         </>
       )}
     </>

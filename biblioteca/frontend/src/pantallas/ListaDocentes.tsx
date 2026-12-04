@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import type { Carrera } from '../data/carreras'
+import { estiloCampo } from '../components/campos'
 import type { Material } from '../data/tipos'
 import EstadoVacio from '../components/EstadoVacio'
 import TarjetaOpcion from '../components/TarjetaOpcion'
 import Titulo from '../components/Titulo'
 import { docentesDeMateria } from '../utils/consultas'
-import { plural } from '../utils/texto'
+import { normalizar, plural } from '../utils/texto'
 
 interface Props {
   carrera: Carrera
@@ -17,6 +19,8 @@ interface Props {
 
 function ListaDocentes({ carrera, semestre, materia, materiales, onElegir, onSubir }: Props) {
   const docentes = docentesDeMateria(materiales, carrera.id, semestre, materia)
+  const [texto, setTexto] = useState('')
+  const visibles = docentes.filter((d) => normalizar(d.nombre).includes(normalizar(texto)))
 
   return (
     <>
@@ -28,8 +32,20 @@ function ListaDocentes({ carrera, semestre, materia, materiales, onElegir, onSub
           accion={{ texto: 'Subir material', onClick: onSubir }}
         />
       ) : (
+        <>
+        {docentes.length > 3 && (
+          <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-6 max-w-md">
+            <label className="block" htmlFor="buscar-docente">
+              <span className="mb-1.5 block text-sm font-medium text-slate-700">Buscar docente por nombre</span>
+              <input id="buscar-docente" name="texto" type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ej. Mendoza" autoComplete="off" className={estiloCampo} />
+            </label>
+          </form>
+        )}
+        {visibles.length === 0 ? (
+          <EstadoVacio titulo="Ningún docente coincide" texto={`No hay docentes con "${texto.trim()}" en esta materia.`} accion={{ texto: 'Limpiar búsqueda', onClick: () => setTexto('') }} />
+        ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {docentes.map((d) => (
+          {visibles.map((d) => (
             <TarjetaOpcion
               key={d.nombre}
               titulo={d.nombre}
@@ -39,6 +55,8 @@ function ListaDocentes({ carrera, semestre, materia, materiales, onElegir, onSub
             />
           ))}
         </div>
+        )}
+        </>
       )}
     </>
   )

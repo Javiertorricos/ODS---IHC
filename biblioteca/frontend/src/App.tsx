@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Aviso from './components/Aviso'
+import BotonArriba from './components/BotonArriba'
+import BotonVolver from './components/BotonVolver'
 import Breadcrumb, { type Miga } from './components/Breadcrumb'
 import MensajeError from './components/MensajeError'
 import Footer from './components/Footer'
@@ -24,18 +26,19 @@ import { materialDeDocente } from './utils/consultas'
 const LOBBY: Ruta = { pantalla: 'lobby' }
 
 function App() {
-  const { materiales, cargando, guardando, error, reintentar, agregar, editar, eliminar } = useMateriales()
+  const { materiales, cargando, guardando, error, reintentar, agregar, editar, eliminar, restaurar } = useMateriales()
   const { usuario, restaurando, buscar, registrar, ingresar, salir } = useSesion()
   const [ruta, setRuta] = useState<Ruta>(LOBBY)
-  const [aviso, setAviso] = useState<{ texto: string; n: number } | null>(null) // mensaje de exito
+  const [aviso, setAviso] = useState<{ texto: string; n: number; accion?: { texto: string; onClick: () => void } } | null>(null) // mensaje de exito
   const primeraPantalla = useRef(true)
 
-  const avisar = (texto: string) => setAviso((previo) => ({ texto, n: (previo?.n ?? 0) + 1 }))
+  const avisar = (texto: string, accion?: { texto: string; onClick: () => void }) =>
+    setAviso((previo) => ({ texto, accion, n: (previo?.n ?? 0) + 1 }))
 
   // El aviso de exito desaparece solo a los 5 segundos
   useEffect(() => {
     if (!aviso) return
-    const t = setTimeout(() => setAviso(null), 5000)
+    const t = setTimeout(() => setAviso(null), aviso.accion ? 10000 : 5000) // con "Deshacer" da más tiempo
     return () => clearTimeout(t)
   }, [aviso])
 
@@ -87,11 +90,14 @@ function App() {
     ir(usuario
       ? { pantalla: 'subir', carreraId, semestre, materia, docente, desde: ruta }
       : { pantalla: 'acceso', carreraId, semestre, materia, docente, desde: ruta, despuesDe: 'subir' })
-  const abrirAcceso = () => ir({ pantalla: 'acceso', carreraId, semestre, materia, docente, desde: ruta })
+  // Si ya está en Acceso no se vuelve a abrir: se perdería a dónde tenía que volver después de ingresar
+  const abrirAcceso = () => {
+    if (ruta.pantalla !== 'acceso') ir({ pantalla: 'acceso', carreraId, semestre, materia, docente, desde: ruta })
+  }
   const cerrarSesion = () => {
     salir()
-    if (['subir', 'mios', 'editar'].includes(ruta.pantalla)) ir({ pantalla: 'carreras' })
-    avisar('Sesión cerrada')
+    ir({ pantalla: 'carreras' }) // al salir siempre se vuelve a Explorar, nunca se queda en una pantalla privada
+    avisar('Cerraste sesión. Puedes seguir viendo y descargando material.')
   }
   // Tras ingresar o registrarse: seguir a "Subir material" si era lo que se queria, o volver
   const accesoListo = () =>
@@ -118,6 +124,9 @@ function App() {
   if (ruta.pantalla === 'acceso') migas.push({ texto: 'Acceso' })
   if (ruta.pantalla === 'editar') migas.push({ texto: 'Editar material' })
 
+  // Botón "Volver" del teléfono: lleva al último paso de las migas que se puede abrir
+  const anterior = [...migas.slice(0, -1)].reverse().find((m) => m.onClick)
+
   async function guardar(datos: Parameters<typeof agregar>[0], archivo: File) {
     if (!usuario) throw new Error('Debes ingresar para subir material.')
     const nuevo = await agregar(datos, archivo, usuario)
@@ -139,8 +148,19 @@ function App() {
   // DELETE: la tarjeta pide confirmacion y aqui se llama al hook (que llama al servicio)
   async function eliminarMaterial(m: Material) {
     if (!usuario) throw new Error('Debes ingresar para eliminar.')
-    await eliminar(m, usuario)
-    avisar(`Material eliminado: "${m.titulo}"`)
+    const respaldo = await eliminar(m, usuario)
+    avisar(`Material eliminado: "${m.titulo}"`, respaldo ? {
+      texto: 'Deshacer',
+      onClick: async () => {
+        setAviso(null)
+        try {
+          await restaurar(m, respaldo)
+          avisar(`Material restaurado: "${m.titulo}"`)
+        } catch {
+          avisar('No se pudo restaurar el material.')
+        }
+      },
+    } : undefined)
   }
 
   function contenido() {
@@ -157,7 +177,12 @@ function App() {
         )
       case 'materias':
         return carrera && semestre && (
-          <ListaMaterias carrera={carrera} semestre={semestre} materiales={materiales} onElegir={(m) => ir({ pantalla: 'docentes', carreraId, semestre, materia: m })} />
+          <ListaMaterias
+            carrera={carrera} semestre={semestre} materiales={materiales}
+            correoUsuario={usuario?.correo} ocupado={guardando}
+            onElegir={(m) => ir({ pantalla: 'docentes', carreraId, semestre, materia: m })}
+            onEditar={abrirEdicion} onEliminar={eliminarMaterial}
+          />
         )
       case 'docentes':
         return carrera && semestre && materia && (
@@ -230,15 +255,17 @@ function App() {
         onInicio={() => ir(LOBBY)} onExplorar={() => ir({ pantalla: 'carreras' })} onBuscar={() => ir({ pantalla: 'buscar' })} onMisMateriales={abrirMisMateriales}
         onSubir={ruta.pantalla === 'subir' || ruta.pantalla === 'acceso' ? undefined : abrirSubida} onIngresar={abrirAcceso} onSalir={cerrarSesion}
       />
-      <main id="contenido" tabIndex={-1} className="flex-1 px-4 py-8 focus-visible:outline-none sm:px-6 sm:py-10 lg:px-8">
+      <main id="contenido" tabIndex={-1} className="flex-1 px-4 pb-8 pt-6 focus-visible:outline-none sm:px-6 sm:py-10 lg:px-8">
         <div className="mx-auto w-full max-w-6xl">
+          {anterior?.onClick && <BotonVolver texto={anterior.texto} onClick={anterior.onClick} />}
           <Breadcrumb migas={migas} />
           {guardando && <p role="status" aria-live="polite" className="mb-4 rounded-xl bg-brand/10 px-4 py-3 text-sm font-semibold text-brand-dark">Guardando cambios...</p>}
           {contenido()}
         </div>
       </main>
       <Footer />
-      <Aviso mensaje={aviso?.texto ?? null} onCerrar={() => setAviso(null)} />
+      <BotonArriba />
+      <Aviso key={aviso?.n} mensaje={aviso?.texto ?? null} accion={aviso?.accion} duracion={aviso?.accion ? 10000 : 5000} onCerrar={() => setAviso(null)} />
     </div>
   )
 }

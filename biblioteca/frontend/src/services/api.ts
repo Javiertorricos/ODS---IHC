@@ -5,6 +5,11 @@
 // pública de la API (localhost no sirve para otros usuarios).
 export const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3001').replace(/\/$/, '')
 
+import { simular } from './apiSimulada'
+
+// Con VITE_API_URL=simulada no hay servidor: responde una API simulada dentro del navegador
+export const MODO_SIMULADO = API_URL === 'simulada'
+
 export class ErrorApi extends Error {
   estado?: number
   constructor(mensaje: string, estado?: number) {
@@ -20,6 +25,13 @@ type Opciones = {
 }
 
 export async function peticion<T>(ruta: string, { metodo = 'GET', cuerpo, usuario }: Opciones = {}): Promise<T> {
+  if (MODO_SIMULADO) {
+    try {
+      return (await simular(ruta, metodo, cuerpo, usuario)) as T
+    } catch (e) {
+      throw new ErrorApi(e instanceof Error ? e.message : 'Error del servidor simulado.', (e as { estado?: number }).estado)
+    }
+  }
   const cabeceras: Record<string, string> = {}
   if (cuerpo !== undefined) cabeceras['Content-Type'] = 'application/json'
   if (usuario) cabeceras['x-usuario'] = usuario
