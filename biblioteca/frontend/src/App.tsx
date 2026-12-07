@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Aviso from './components/Aviso'
+import Cargando from './components/Cargando'
 import BotonArriba from './components/BotonArriba'
 import BotonVolver from './components/BotonVolver'
 import Breadcrumb, { type Miga } from './components/Breadcrumb'
@@ -164,7 +165,7 @@ function App() {
   }
 
   function contenido() {
-    if (cargando || restaurando) return <p role="status" className="text-muted">Cargando biblioteca...</p>
+    if (cargando || restaurando) return <Cargando texto="Cargando biblioteca..." />
     // Sin datos y con error: no hay nada que mostrar, solo se ofrece reintentar
     if (error && materiales.length === 0) return <MensajeError mensaje={error} onReintentar={reintentar} />
 

@@ -1,8 +1,17 @@
-# Publica la API (carpeta biblioteca/backend/) en Render. Después pega su URL en Netlify como VITE_API_URL.
+# Publica en Render la API (biblioteca/backend) y su base de datos PostgreSQL.
+# La API detecta DATABASE_URL y usa PostgreSQL (postgres.js); crea las tablas sola al arrancar.
+# Después, en Netlify, VITE_API_URL debe ser la URL pública de este servicio.
+databases:
+  - name: biblioteca-db
+    plan: free
+    region: virginia
+    postgresMajorVersion: "16"
+
 services:
   - type: web
     name: biblioteca-api
     runtime: node
+    region: virginia
     rootDir: biblioteca/backend
     buildCommand: npm install
     startCommand: npm start
@@ -13,3 +22,7 @@ services:
         value: 20
       - key: MAX_MB
         value: 50
+      - key: DATABASE_URL
+        fromDatabase:
+          name: biblioteca-db
+          property: connectionString
